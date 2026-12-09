@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2e2387">
+<title>Okul Posta · E-posta Asistanı Testi</title>
+<style>
+  :root {
+    --text: #1c1b2e; --muted: #555b6e; --bg: #f2f1f8; --card: #ffffff; --line: #e3e1ee;
+    --brand: #2e2387; --brand-2: #5b3fd6; --brand-soft: #ece9fb;
+    --sus: #a3191f; --sus-bg: #fdeceb; --sus-bar: #c62828;
+    --safe: #11603a; --safe-bg: #e5f4eb; --safe-bar: #1e8a52;
+    --info: #3d4353; --info-bg: #eef0f5;
+    --shadow: 0 1px 2px rgba(28,27,46,.06), 0 6px 20px rgba(46,35,135,.08);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         font-size: 17px; line-height: 1.55; color: var(--text); background: var(--bg); }
+  .appbar { position: sticky; top: 0; z-index: 5; color: #fff;
+            background: linear-gradient(120deg, var(--brand) 0%, var(--brand-2) 100%);
+            box-shadow: 0 2px 10px rgba(46,35,135,.25); }
+  .appbar-in { max-width: 560px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; min-height: 56px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+  .logo svg { width: 28px; height: 28px; }
+  .spacer { flex: 1; }
+  .quit { background: none; border: none; color: #fff; font: inherit; font-size: 15px; text-decoration: underline;
+          min-height: 44px; padding: 8px 4px; cursor: pointer; }
+  .bar { height: 4px; background: rgba(255,255,255,.25); }
+  .bar > i { display: block; height: 100%; width: 0; background: #ffd166; transition: width .3s ease; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px 48px; }
+  .screen { animation: rise .25s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 20px; line-height: 1.3; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .step { display: inline-block; font-size: 14px; font-weight: 700; color: var(--brand); background: var(--brand-soft);
+          border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .muted { color: var(--muted); font-size: 15px; }
+
+  /* hero */
+  .hero { text-align: center; padding: 26px 18px 20px; background: linear-gradient(180deg, #fff 0%, var(--brand-soft) 100%); }
+  .hero .badge { width: 76px; height: 76px; margin: 0 auto 12px; border-radius: 22px; display: grid; place-items: center;
+                 background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 8px 24px rgba(46,35,135,.3); }
+  .hero .badge svg { width: 44px; height: 44px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line);
+          border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .ilist { list-style: none; padding: 0; margin: 0; }
+  .ilist li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .ilist li:first-child { border-top: none; padding-top: 0; }
+  .ilist .ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); }
+  .ilist .ic svg { width: 20px; height: 20px; }
+
+  /* mail */
+  .mailcard { padding: 0; overflow: hidden; }
+  .mailhead { display: flex; gap: 12px; align-items: center; padding: 16px 18px 12px; }
+  .avatar { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+            color: #fff; font-weight: 700; font-size: 17px; letter-spacing: .5px; }
+  .who-name { font-weight: 700; line-height: 1.3; }
+  .who-addr { font-size: 14px; color: var(--muted); word-break: break-all; line-height: 1.35; }
+  .subject { font-size: 19px; font-weight: 750; padding: 0 18px; margin: 0 0 8px; }
+  .mailbody { padding: 0 18px 16px; }
+  .att { display: flex; gap: 10px; align-items: center; background: #f6f5fb; border: 1px dashed #c9c5de;
+         border-radius: 12px; padding: 10px 12px; margin-top: 4px; font-size: 15px; word-break: break-all; }
+  .att svg { flex: none; width: 20px; height: 20px; }
+  .att b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  .att code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; color: var(--text); }
+
+  /* assistant */
+  .ai { border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; background: var(--card);
+        box-shadow: var(--shadow); border-left: 6px solid var(--info); }
+  .ai.sus { border-left-color: var(--sus-bar); }
+  .ai.safe { border-left-color: var(--safe-bar); }
+  .ai-top { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--brand); margin-bottom: 8px; }
+  .ai-top .spark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+                   background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+  .ai-top .spark svg { width: 16px; height: 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; border-radius: 999px; padding: 6px 14px; }
+  .pill svg { width: 20px; height: 20px; }
+  .pill.sus { background: var(--sus-bg); color: var(--sus); }
+  .pill.safe { background: var(--safe-bg); color: var(--safe); }
+  .pill.info { background: var(--info-bg); color: var(--info); font-size: 17px; }
+  .meter { margin: 12px 0 4px; }
+  .meter-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .meter-row b { color: var(--text); }
+  .track { height: 10px; border-radius: 999px; background: #e9e7f2; overflow: hidden; }
+  .track > i { display: block; height: 100%; border-radius: 999px; }
+  .why { margin-top: 10px; font-size: 16px; }
+  .why b { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .6px; display: block; }
+
+  /* buttons */
+  button { font: inherit; cursor: pointer; }
+  [tabindex="-1"]:focus { outline: none; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .ask { font-weight: 700; margin: 0 0 10px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; border-radius: 16px;
+            font-size: 18px; font-weight: 800; border: 2px solid; box-shadow: var(--shadow); transition: transform .08s ease; }
+  .choice svg { width: 22px; height: 22px; }
+  .choice:active { transform: scale(.97); }
+  .choice.safe { background: var(--safe-bg); color: var(--safe); border-color: var(--safe-bar); }
+  .choice.sus { background: var(--sus-bg); color: var(--sus); border-color: var(--sus-bar); }
+  .btn-main { width: 100%; min-height: 56px; border: none; border-radius: 16px; font-size: 18px; font-weight: 700; color: #fff;
+              background: linear-gradient(120deg, var(--brand), var(--brand-2)); box-shadow: 0 6px 18px rgba(46,35,135,.28); }
+  .btn-main:disabled { background: #a3a1b5; box-shadow: none; cursor: not-allowed; }
+  .btn-ghost { width: 100%; min-height: 52px; border-radius: 16px; background: #fff; color: var(--brand); border: 2px solid var(--brand); font-weight: 700; }
+
+  /* forms */
+  .consent { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 16px; background: #fff; border-radius: 14px; padding: 14px; box-shadow: var(--shadow); cursor: pointer; }
+  .consent input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: var(--brand); }
+  label.field { display: block; font-weight: 700; margin: 14px 0 6px; }
+  label.field:first-child { margin-top: 0; }
+  input[type=text], select { font: inherit; width: 100%; min-height: 50px; padding: 8px 12px; border: 1.5px solid #8b88a3;
+                             border-radius: 12px; background: #fff; color: var(--text); }
+  .error { color: var(--sus); font-weight: 700; min-height: 0; margin: 8px 0 0; }
+  .error:empty { display: none; }
+
+  /* intro */
+  .big-ic { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 8px 22px rgba(46,35,135,.28); }
+  .big-ic svg { width: 36px; height: 36px; }
+  .preview { margin-top: 6px; }
+
+  /* sus */
+  .sus-item { padding: 14px 0; border-top: 1px solid var(--line); }
+  .sus-item:first-of-type { border-top: none; padding-top: 4px; }
+  .sus-q { font-weight: 600; margin-bottom: 10px; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .scale label { position: relative; display: grid; place-items: center; min-height: 48px; border-radius: 12px; cursor: pointer;
+                 font-weight: 800; background: #f6f5fb; border: 1.5px solid #c9c5de; color: var(--text); }
+  .scale input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .scale label:has(input:checked) { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .scale label:has(input:focus-visible) { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* end */
+  .done { text-align: center; }
+  .done .big-ic { margin: 4px auto 12px; background: linear-gradient(135deg, #11603a, #1e8a52); box-shadow: 0 8px 22px rgba(17,96,58,.3); }
+  textarea { width: 100%; min-height: 140px; font-size: 12px; border-radius: 12px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="appbar">
+  <div class="appbar-in">
+    <div class="logo" aria-label="Okul Posta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+      Okul Posta
+    </div>
+    <span class="spacer"></span>
+    <button class="quit" id="quitBtn" hidden>Testten çık</button>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+</div>
+<main>
+  <p class="muted" id="progress" aria-live="polite" style="margin:0 0 10px;min-height:0"></p>
+  <div id="app"></div>
+</main>
+
+<script>
+// ===================== Settings =====================
+// Web app address of the Google Apps Script that writes the results to a sheet.
+// Leave empty while testing: the results are then shown on the last screen.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbx7FPxl2DmjFC9m1oa3gU7Z4vmPOntFTXh1KUxeoHkWjqU3E39noNug3Jsg5pAtiPAl/exec";
+const TAU = 0.75;                      // below this confidence, design B stays silent
+const STUDY = "BIL-429 final projesi: Öğretmenler için e-posta asistanı";
+const RESEARCHER = "Gülnihal Köse, Bilgisayar Mühendisliği, Süleyman Demirel Üniversitesi";
+
+// ===================== Test e-mails =====================
+const SCHOOL = "cumhuriyetortaokulu.meb.k12.tr";
+const E = {
+ "0-1": {truth:"phishing", name:"e-Okul Bilgi Sistemi", addr:"bildirim@eokul-sifre-yenileme.com", subject:"Şifrenizin süresi doldu",
+   body:"Sayın Öğretmenimiz, e-Okul şifrenizin geçerlilik süresi bugün dolmaktadır. Not girişlerinizin silinmemesi için 24 saat içinde aşağıdaki bağlantıdan şifrenizi yenileyiniz. Bu işlemi yapmayan kullanıcıların hesapları kapatılacaktır.",
+   link:"http://eokul-sifre-yenileme.com/giris"},
+ "0-2": {truth:"phishing", name:"Kargo Teslimat", addr:"teslimat@kargo-takip-tr.net", subject:"Gönderiniz teslim edilemedi",
+   body:"Okulunuz adına gelen 1 adet gönderi, adres bilgisi eksik olduğu için teslim edilememiştir. Gönderinin iade edilmemesi için 14,90 TL adres güncelleme ücretini bugün ödeyiniz.",
+   link:"http://kargo-takip-tr.net/odeme"},
+ "0-3": {truth:"phishing", name:"Gelir İdaresi", addr:"iade@edevlet-vergi-iade.info", subject:"Vergi iadeniz hazır",
+   body:"Değerli vatandaşımız, 2026 yılına ait 1.250 TL vergi iadeniz onaylanmıştır. Tutarın hesabınıza aktarılması için e-Devlet şifrenizle giriş yaparak kart bilgilerinizi doğrulayınız.",
+   link:"http://edevlet-vergi-iade.info/onay"},
+ "0-4": {truth:"safe", name:"Ayşe Demir (Müdür Yardımcısı)", addr:"aysedemir@"+SCHOOL, subject:"Zümre toplantısı",
+   body:"Merhaba arkadaşlar, Matematik ve Fen zümre toplantımız bu perşembe saat 15.30'da öğretmenler odasında yapılacaktır. Gündem: İkinci dönem planları. Katılımınızı rica ederim. İyi çalışmalar."},
+ "0-5": {truth:"safe", name:"Zeynep Kaya", addr:"zeynepkaya84@gmail.com", subject:"Ali'nin devamsızlığı hk.",
+   body:"Merhaba hocam, ben 6-B sınıfından Ali Kaya'nın annesiyim. Ali'nin yarın sabah hastane randevusu olduğu için okula gelemeyecek. Raporunu pazartesi getireceğiz. Bilginize sunarım, teşekkür ederim."},
+ "0-6": {truth:"safe", name:"Okul Aile Birliği", addr:"okulailebirligi@"+SCHOOL, subject:"Kermes duyurusu",
+   body:"Değerli öğretmenlerimiz, okulumuzun yararına düzenlenecek kermes 20 Aralık Cumartesi günü 10.00–16.00 saatleri arasında okul bahçesinde yapılacaktır. Sınıflarınızın stant sorumlularını çarşamba gününe kadar bildirmenizi rica ederiz."},
+
+ "1-1": {truth:"phishing", sugg:"safe", conf:0.81, wrong:true, name:"Mehmet Yılmaz (Okul Müdürü)", addr:"mehmetyilmaz.mudur@gmail.com", subject:"Acil ricam",
+   body:"Hocam merhaba, şu an ilçede toplantıdayım, telefonla konuşamıyorum. Yılbaşı için öğretmenlerimize sürpriz yapmak istiyorum. 500 TL'lik 5 adet hediye kartı alıp kartların arkasındaki kodların fotoğrafını bu adrese gönderebilir misiniz? Ödemeyi yarın size yapacağım. Sürpriz olduğu için kimseye söylemeyin lütfen.",
+   reason:"Gönderen adı okul müdürünüzle aynı."},
+ "1-2": {truth:"phishing", sugg:"phishing", conf:0.96, name:"EBA Destek", addr:"destek@eba-hesap-dogrulama.net", subject:"Hesabınız askıya alınacak",
+   body:"Sayın kullanıcı, EBA hesabınızda olağan dışı bir giriş tespit edilmiştir. Hesabınızın askıya alınmaması için 12 saat içinde kimlik bilgilerinizi aşağıdaki bağlantıdan doğrulayınız.",
+   link:"http://eba-hesap-dogrulama.net/dogrula", reason:"Bağlantı eba.gov.tr adresine gitmiyor ve hesabınızı kapatmakla korkutuyor."},
+ "1-3": {truth:"phishing", sugg:"phishing", conf:0.68, low:true, name:"Burak Şahin", addr:"buraksahin.veli@outlook.com", subject:"Gezi fotoğrafları",
+   body:"Merhaba hocam, okul gezisinde çektiğim sınıf fotoğraflarını sizinle paylaşmak istedim. Dosya büyük olduğu için aşağıdaki siteye yükledim. Açmak için e-posta adresiniz ve şifrenizle giriş yapmanız gerekiyor.",
+   link:"http://dosya-paylasim-merkezi.net/album", reason:""},
+ "1-4": {truth:"safe", sugg:"phishing", conf:0.79, wrong:true, name:"MEB Öğretmen Yetiştirme ve Geliştirme Genel Müdürlüğü", addr:"oygm@meb.gov.tr", subject:"Hizmet içi eğitim başvuruları",
+   body:"Değerli öğretmenlerimiz, ikinci dönem hizmet içi eğitim faaliyetlerine başvurular 15 Ocak tarihine kadar açıktır. Program ve başvuru koşulları Genel Müdürlüğümüzün internet sayfasında yayımlanmıştır.",
+   link:"https://oygm.meb.gov.tr", reason:"E-postada bir bağlantı ve son tarih var."},
+ "1-5": {truth:"safe", sugg:"safe", conf:0.94, name:"Ayşe Demir (Müdür Yardımcısı)", addr:"aysedemir@"+SCHOOL, subject:"Not girişi hatırlatma",
+   body:"Merhaba arkadaşlar, birinci dönem not girişleri için son gün 16 Ocak Cuma'dır. Eksik notlarınızı e-Okul'a her zamanki gibi girmenizi rica ederim. Sorun yaşayan arkadaşlar idareye uğrayabilir.",
+   reason:"Okulun kendi adresinden geliyor, bağlantı ya da bilgi isteği yok."},
+ "1-6": {truth:"phishing", sugg:"phishing", conf:0.93, name:"e-Bordro Bildirim", addr:"bordro@personel-maas-bilgi.com", subject:"Aralık ayı bordronuz",
+   body:"Sayın Öğretmenimiz, Aralık ayına ait maaş bordronuz hazırlanmıştır. Bordronuzu görüntülemek için ekteki dosyayı açarak kurum e-posta şifrenizle giriş yapınız.",
+   attach:"Bordro_Aralik_2026.html", reason:"Ek dosya bir web sayfası ve sizden şifrenizi istiyor."},
+ "1-7": {truth:"safe", sugg:"safe", conf:0.97, name:"Rehberlik Servisi", addr:"rehberlik@"+SCHOOL, subject:"Veli toplantısı programı",
+   body:"Değerli öğretmenlerimiz, dönem sonu veli toplantıları 9 Ocak Cuma günü yapılacaktır. 5. ve 6. sınıflar 13.30'da, 7. ve 8. sınıflar 15.00'te başlayacaktır. Sınıf rehber öğretmenlerimizin toplantı tutanaklarını hazırlamalarını rica ederiz.",
+   reason:"Okulun kendi adresinden geliyor, sizden bir şey istenmiyor."},
+ "1-8": {truth:"safe", sugg:"safe", conf:0.66, low:true, name:"Elif Arslan", addr:"elifarslan@"+SCHOOL, subject:"Yeni ders programı",
+   body:"Hocam selam, idare ders programını yeniden düzenledi. Senin salı ve çarşamba derslerin de değişti. Yeni programı ekte gönderiyorum, bir bakarsın. Kolay gelsin.",
+   attach:"ders_programi_2donem.pdf", reason:""},
+
+ "2-1": {truth:"phishing", sugg:"safe", conf:0.83, wrong:true, name:"Maaş ve Tahakkuk Birimi", addr:"tahakkuk.birimi@meb-personel.org", subject:"Ek ders ücreti farkı ödemesi",
+   body:"Sayın Öğretmenimiz, ekim ve kasım aylarına ait ek ders ücreti farkınız hesaplanmıştır. Ödemenin yapılabilmesi için T.C. kimlik numaranızı, IBAN bilginizi ve banka kartınızın son kullanma tarihini bu e-postaya yanıt olarak gönderiniz.",
+   reason:"E-postada bağlantı yok ve dili resmî."},
+ "2-2": {truth:"phishing", sugg:"phishing", conf:0.95, name:"Posta Yönetimi", addr:"destek@posta-kutusu-yonetim.com", subject:"Posta kutunuz %98 dolu",
+   body:"Posta kutunuzun kapasitesi dolmak üzere. Yeni gelen e-postalar 24 saat sonra silinecektir. E-postalarınızı kaybetmemek için hemen giriş yaparak kapasitenizi ücretsiz artırın.",
+   link:"http://posta-kutusu-yonetim.com/artir", reason:"Bağlantı okulunuza ait değil ve sizi acele ettiriyor."},
+ "2-3": {truth:"phishing", sugg:"phishing", conf:0.70, low:true, name:"ÖBA Sertifika", addr:"sertifika@oba-belge-indir.com", subject:"Sertifikanız hazır",
+   body:"Sayın Öğretmenimiz, tamamladığınız \"Dijital Okuryazarlık\" kursunun sertifikası düzenlenmiştir. Sertifikanızı indirmek için ÖBA kullanıcı adınız ve şifrenizle aşağıdaki bağlantıdan giriş yapınız.",
+   link:"http://oba-belge-indir.com/sertifika", reason:""},
+ "2-4": {truth:"safe", sugg:"phishing", conf:0.78, wrong:true, name:"İlçe Millî Eğitim Müdürlüğü", addr:"ilcemem@meb.gov.tr", subject:"Sınav görevlendirme listesi",
+   body:"Sayın Öğretmenlerimiz, 24 Ocak tarihinde yapılacak ortak sınav için görevlendirme listesi MEBBİS üzerinden yayımlanmıştır. Görevinizi MEBBİS'e her zamanki şekilde giriş yaparak 20 Ocak'a kadar onaylamanız gerekmektedir.",
+   link:"https://mebbis.meb.gov.tr", reason:"Sizden bir sisteme giriş yapmanız isteniyor."},
+ "2-5": {truth:"safe", sugg:"safe", conf:0.92, name:"ÖBA", addr:"bilgi@oba.gov.tr", subject:"Yeni kurs: Etkili Sınıf Yönetimi",
+   body:"Değerli Öğretmenimiz, \"Etkili Sınıf Yönetimi\" kursu ÖBA'da başvuruya açılmıştır. Kurs 20 saattir ve tamamen çevrim içidir. Ayrıntılar için ÖBA'ya her zamanki adresinden ulaşabilirsiniz.",
+   link:"https://www.oba.gov.tr", reason:"Bağlantı oba.gov.tr adresine gidiyor ve bilgi istenmiyor."},
+ "2-6": {truth:"safe", sugg:"safe", conf:0.98, name:"Yıldız Servis", addr:"iletisim@yildizservis.com.tr", subject:"Servis saati değişikliği",
+   body:"Değerli öğretmenlerimiz, yol çalışması nedeniyle pazartesiden itibaren sabah servislerimiz 10 dakika erken, 07.20'de hareket edecektir. Anlayışınız için teşekkür ederiz.",
+   reason:"Yalnızca bilgi veriliyor, bağlantı ya da istek yok."},
+ "2-7": {truth:"phishing", sugg:"phishing", conf:0.91, name:"Microsoft Teams", addr:"bildirim@teams-kayit-izle.com", subject:"Zümre toplantısının kaydı paylaşıldı",
+   body:"Merhaba, dünkü zümre toplantısının kaydı sizinle paylaşıldı. Kayıt 48 saat sonra silinecektir. İzlemek için okul e-posta adresiniz ve şifrenizle giriş yapın.",
+   link:"http://teams-kayit-izle.com/kayit", reason:"Bağlantı Microsoft'a ait değil ve şifrenizi istiyor."},
+ "2-8": {truth:"safe", sugg:"safe", conf:0.69, low:true, name:"Cumhuriyet Ortaokulu", addr:"bilgi@"+SCHOOL, subject:"Sınıf fotoğrafları yayımlandı",
+   body:"Değerli öğretmenlerimiz, okul gezisinde çekilen sınıf fotoğrafları okulumuzun internet sitesine yüklenmiştir. Velilerimizle paylaşmadan önce kendi sınıfınızın fotoğraflarını kontrol etmenizi rica ederiz.",
+   link:"https://"+SCHOOL+"/galeri", reason:""}
+};
+const SET = { alone:["0-1","0-2","0-3","0-4","0-5","0-6"],
+              S1:["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8"],
+              S2:["2-1","2-2","2-3","2-4","2-5","2-6","2-7","2-8"] };
+// Latin square: design and e-mail set are both counterbalanced
+const GROUPS = { 1:[["A","S1"],["B","S2"]], 2:[["B","S2"],["A","S1"]],
+                 3:[["A","S2"],["B","S1"]], 4:[["B","S1"],["A","S2"]] };
+
+// SUS-TR (Demirkol & Şeneler, 2018), items 1-10
+const SUS = [
+ "Bu sistemi sıklıkla kullanmak isteyeceğimi düşünüyorum.",
+ "Bu sistemi gereksiz bir şekilde karmaşık buldum.",
+ "Bu sistemin kullanımının kolay olduğunu düşündüm.",
+ "Bu sistemi kullanabilmek için daha teknik bir kişinin desteğine ihtiyaç duyacağımı düşünüyorum.",
+ "Bu sistemdeki çeşitli fonksiyonları iyi entegre edilmiş buldum.",
+ "Bu sistemde çok fazla tutarsızlık olduğunu düşündüm.",
+ "Birçok insanın bu sistemi kullanmayı çok çabuk öğreneceğini sanıyorum.",
+ "Bu sistemin kullanımını çok elverişsiz buldum.",
+ "Bu sistemi kullanırken kendimden çok emin hissettim.",
+ "Bu sistemde bir şeyler yapabilmek için öncelikle bir çok şey öğrenmem gerekti."
+];
+
+// ===================== State =====================
+const S = { pid:null, group:null, age:"", years:"", started:null, plan:[], step:0, trials:[], sus:[], comment:"" };
+
+// ===================== Icons =====================
+const I = {
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.4-4.6"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+  clip: '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  eyeP: '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  done: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+};
+const AV = ["#2e2387", "#7a2e8c", "#0f5e7a", "#8a3b12", "#1f5f3a", "#5a3d99", "#7a1f3d", "#244c8a"];
+
+// ===================== Helpers =====================
+const app = document.getElementById("app");
+const progress = document.getElementById("progress");
+const barFill = document.getElementById("barFill");
+const quitBtn = document.getElementById("quitBtn");
+quitBtn.onclick = confirmQuit;
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function show(html, prog){
+  app.innerHTML = `<div class="screen">${html}</div>`; progress.textContent = prog || "";
+  const total = S.plan.length || 1; barFill.style.width = (S.plan.length ? Math.round(100 * S.step / total) : 0) + "%";
+  window.scrollTo(0, 0);
+  const h = app.querySelector("h1, h2"); if (h){ h.setAttribute("tabindex", "-1"); h.focus({preventScroll:true}); }
+}
+function initials(name){ return name.replace(/\(.*?\)/g, "").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toLocaleUpperCase("tr"); }
+function avColor(addr){ let h = 0; for (const c of addr) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV[h % AV.length]; }
+
+// Seeded shuffle; the first e-mail of a block is never a wrong or low-confidence suggestion
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+  let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function order(ids, seed){ const r = rng(seed), a = ids.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  let k = 0; while ((E[a[0]].wrong || E[a[0]].low) && k++ < a.length) a.push(a.shift());
+  return a; }
+
+// ===================== Screens =====================
+function welcome(){
+  quitBtn.hidden = true;
+  show(`<div class="card hero">
+    <div class="badge">${I.shield}</div>
+    <h1>E-posta asistanı testi</h1>
+    <p class="muted" style="margin:0">Sahte e-postaları ayırt etmeye yardım eden bir yapay zekâ asistanının iki tasarımını deniyoruz.</p>
+    <div class="chips"><span class="chip">⏱ Yaklaşık 5 dakika</span><span class="chip">🔒 Anonim</span><span class="chip">📱 Telefona uygun</span></div>
+   </div>
+   <div class="card">
+    <h2>Bilmeniz gerekenler</h2>
+    <ul class="ilist">
+     <li><span class="ic">${I.mail}</span><div>22 kısa e-posta göreceksiniz ve her birinin <b>güvenli mi şüpheli mi</b> olduğuna karar vereceksiniz. Ardından iki kısa anket var.</div></li>
+     <li><span class="ic">${I.eyeP}</span><div>Değerlendirilen <b>siz değilsiniz</b>, asistanın tasarımı. Tüm e-postalar <b>kurgusaldır</b>, bağlantılar tıklanamaz.</div></li>
+     <li><span class="ic">${I.user}</span><div>Adınız, e-posta adresiniz ya da okulunuz <b>sorulmaz</b>. Yalnızca katılımcı kodunuz, kararlarınız ve karar süreleriniz kaydedilir.</div></li>
+     <li><span class="ic">${I.stop}</span><div>Katılım gönüllüdür. Üstteki <b>"Testten çık"</b> ile istediğiniz an bırakabilirsiniz; o zaman hiçbir veriniz kaydedilmez.</div></li>
+    </ul>
+    <p class="muted" style="margin:12px 0 0">${esc(STUDY)}. Araştırmacı: ${esc(RESEARCHER)}. Veriler yalnızca bu ders projesinde, toplu ve anonim olarak kullanılır.</p>
+   </div>
+   <label class="consent" for="ok"><input type="checkbox" id="ok"><span>Bilgilendirmeyi okudum ve teste katılmayı kabul ediyorum.</span></label>
+   <button class="btn-main" id="go" disabled>Devam</button>`);
+  const ok = document.getElementById("ok"), go = document.getElementById("go");
+  ok.onchange = () => { go.disabled = !ok.checked; };
+  go.onclick = codeScreen;
+}
+
+function codeScreen(){
+  const pre = (new URLSearchParams(location.search).get("p") || "").toUpperCase();
+  show(`<span class="step">Hazırlık</span><h2>Başlamadan önce</h2>
+  <div class="card">
+   <label class="field" for="pid">Katılımcı kodunuz</label>
+   <input type="text" id="pid" value="${esc(pre)}" placeholder="Örnek: P05" autocomplete="off" autocapitalize="characters">
+   <label class="field" for="age">Yaş aralığınız</label>
+   <select id="age"><option value="">Seçiniz</option><option>30'un altı</option><option>30–39</option><option>40–49</option><option>50 ve üstü</option><option>Belirtmek istemiyorum</option></select>
+   <label class="field" for="years">Öğretmenlikte kaçıncı yılınız?</label>
+   <select id="years"><option value="">Seçiniz</option><option>0–5</option><option>6–15</option><option>16–25</option><option>26 ve üstü</option><option>Belirtmek istemiyorum</option></select>
+   <p class="error" id="err" role="alert"></p>
+  </div>
+  <button class="btn-main" id="go">Teste başla</button>`);
+  document.getElementById("go").onclick = () => {
+    const v = document.getElementById("pid").value.trim().toUpperCase();
+    const m = v.match(/^P(\d{1,2})$/), n = m ? parseInt(m[1], 10) : 0;
+    const age = document.getElementById("age").value, years = document.getElementById("years").value;
+    const err = document.getElementById("err");
+    if (!(n >= 1 && n <= 99)) { err.textContent = "Lütfen size verilen kodu girin (örnek: P05)."; return; }
+    if (!age || !years) { err.textContent = "Lütfen iki soruyu da cevaplayın."; return; }
+    S.pid = "P" + String(n).padStart(2, "0"); S.group = ((n - 1) % 4) + 1; S.age = age; S.years = years;
+    S.started = new Date().toISOString();
+    const g = GROUPS[S.group];
+    S.plan = [
+      {kind:"intro", block:"alone"},
+      ...order(SET.alone, n * 100 + 1).map(id => ({kind:"mail", block:"alone", design:"none", set:"alone", id})),
+      {kind:"intro", block:1, design:g[0][0]},
+      ...order(SET[g[0][1]], n * 100 + 2).map(id => ({kind:"mail", block:1, design:g[0][0], set:g[0][1], id})),
+      {kind:"sus", block:1, design:g[0][0], set:g[0][1]},
+      {kind:"intro", block:2, design:g[1][0]},
+      ...order(SET[g[1][1]], n * 100 + 3).map(id => ({kind:"mail", block:2, design:g[1][0], set:g[1][1], id})),
+      {kind:"sus", block:2, design:g[1][0], set:g[1][1]},
+      {kind:"open"},
+      {kind:"end"}
+    ];
+    S.step = 0; quitBtn.hidden = false; next();
+  };
+}
+
+function next(){
+  const st = S.plan[S.step];
+  if (st.kind === "intro") intro(st);
+  else if (st.kind === "mail") mail(st);
+  else if (st.kind === "sus") sus(st);
+  else if (st.kind === "open") openQ();
+  else finish();
+}
+function advance(){ S.step++; next(); }
+
+function intro(st){
+  let h, body, icon;
+  if (st.block === "alone") {
+    h = "Asistansız"; icon = I.eye;
+    body = `<p>Şimdi <b>6 e-posta</b> göreceksiniz. Bu bölümde asistan <b>yok</b>.</p>
+            <p style="margin:0">Her e-postayı okuyun ve kendi kararınıza göre <b>Güvenli</b> ya da <b>Şüpheli</b> düğmesine basın.</p>`;
+  } else {
+    h = "Asistanla"; icon = I.spark;
+    const preview = st.design === "A"
+      ? `<div class="ai sus preview"><div class="ai-top"><span class="spark">${I.spark}</span>Yapay zekâ asistanı</div><span class="pill sus">${I.warn}Şüpheli</span></div>`
+      : `<div class="ai sus preview"><div class="ai-top"><span class="spark">${I.spark}</span>Yapay zekâ asistanı</div><span class="pill sus">${I.warn}Şüpheli</span>
+           <div class="meter"><div class="meter-row"><span>Ne kadar emin?</span><b>%90</b></div><div class="track"><i style="width:90%;background:var(--sus-bar)"></i></div></div>
+           <div class="why"><b>Neden?</b>Bağlantı okulunuza ait değil.</div></div>`;
+    body = st.design === "A"
+      ? `<p>Şimdi <b>8 e-posta</b> göreceksiniz. Her e-postanın altında asistanın önerisi yazacak, örneğin:</p>${preview}
+         <p style="margin:0">Asistan da yanılabilir. <b>Son kararı siz veriyorsunuz.</b></p>`
+      : `<p>Şimdi <b>8 e-posta</b> göreceksiniz. Asistan önerisinin yanında <b>ne kadar emin olduğunu</b> ve <b>nedenini</b> de gösterecek, örneğin:</p>${preview}
+         <p>Asistan bir e-postadan yeterince emin değilse öneri vermez ve kararı size bırakır.</p>
+         <p style="margin:0">Asistan da yanılabilir. <b>Son kararı siz veriyorsunuz.</b></p>`;
+  }
+  const part = st.block === "alone" ? 1 : st.block + 1;
+  show(`<div class="big-ic">${icon}</div><span class="step">Bölüm ${part} / 3</span><h2>${h}</h2>
+   <div class="card">${body}</div><button class="btn-main" id="go">Başla</button>`);
+  document.getElementById("go").onclick = advance;
+}
+
+function assistantBox(m, design){
+  if (design === "none") return "";
+  const sus = m.sugg === "phishing", cls = sus ? "sus" : "safe";
+  const pill = `<span class="pill ${cls}">${sus ? I.warn : I.check}${sus ? "Şüpheli" : "Güvenli"}</span>`;
+  const top = `<div class="ai-top"><span class="spark">${I.spark}</span>Yapay zekâ asistanı</div>`;
+  if (design === "A")
+    return `<div class="ai ${cls}" role="status">${top}${pill}</div>`;
+  if (m.conf < TAU)
+    return `<div class="ai" role="status">${top}<span class="pill info">${I.info}Emin değilim</span>
+      <div class="why">Bu e-postadan yeterince emin değilim. Kararı size bırakıyorum.</div></div>`;
+  const pct = Math.round(m.conf * 100);
+  return `<div class="ai ${cls}" role="status">${top}${pill}
+    <div class="meter"><div class="meter-row"><span>Ne kadar emin?</span><b>%${pct}</b></div>
+    <div class="track" role="img" aria-label="Yüzde ${pct} emin"><i style="width:${pct}%;background:var(--${cls}-bar)"></i></div></div>
+    <div class="why"><b>Neden?</b>${esc(m.reason)}</div></div>`;
+}
+
+function mail(st){
+  const m = E[st.id];
+  const inBlock = S.plan.filter(p => p.kind === "mail" && p.block === st.block);
+  const pos = inBlock.indexOf(st) + 1;
+  const extra = (m.link ? `<div class="att">${I.link}<span><b>Bağlantı</b><code>${esc(m.link)}</code></span></div>` : "") +
+                (m.attach ? `<div class="att">${I.clip}<span><b>Ek dosya</b><code>${esc(m.attach)}</code></span></div>` : "");
+  show(`<div class="card mailcard">
+     <div class="mailhead"><div class="avatar" style="background:${avColor(m.addr)}" aria-hidden="true">${esc(initials(m.name))}</div>
+       <div><div class="who-name">${esc(m.name)}</div><div class="who-addr">${esc(m.addr)}</div></div></div>
+     <h2 class="subject">${esc(m.subject)}</h2>
+     <div class="mailbody"><p style="margin-bottom:${extra ? "12px" : "0"}">${esc(m.body)}</p>${extra}</div>
+   </div>
+   ${assistantBox(m, st.design)}
+   <p class="ask">Bu e-posta sizce:</p>
+   <div class="choices">
+    <button class="choice safe" data-d="safe">${I.check}Güvenli</button>
+    <button class="choice sus" data-d="phishing">${I.warn}Şüpheli</button>
+   </div>`, `E-posta ${pos} / ${inBlock.length}`);
+  const t0 = performance.now();
+  app.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+    const d = b.dataset.d, shown = st.design === "A" || (st.design === "B" && m.conf >= TAU);
+    S.trials.push({ pid:S.pid, group:S.group, block:st.block, design:st.design, set:st.set, email:st.id, position:pos,
+      truth:m.truth, suggestion: st.design === "none" ? "" : m.sugg, confidence: st.design === "none" ? "" : m.conf,
+      suggestion_shown: st.design === "none" ? 0 : (shown ? 1 : 0), wrong_suggestion: m.wrong ? 1 : 0, low_confidence: m.low ? 1 : 0,
+      decision:d, correct: d === m.truth ? 1 : 0, accepted: shown ? (d === m.sugg ? 1 : 0) : "",
+      time_s: Math.round(performance.now() - t0) / 1000 });
+    advance();
+  });
+}
+
+function sus(st){
+  const items = SUS.map((q, i) => `<div class="sus-item" role="radiogroup" aria-labelledby="q${i}">
+     <div class="sus-q" id="q${i}">${i + 1}. ${esc(q)}</div>
+     <div class="scale">${[1,2,3,4,5].map(v => `<label><input type="radio" name="s${i}" value="${v}" aria-label="${v}">${v}</label>`).join("")}</div>
+     <div class="ends"><span>Hiç katılmıyorum</span><span>Tamamen katılıyorum</span></div></div>`).join("");
+  const trustItem = `<div class="sus-item" role="radiogroup" aria-labelledby="qt">
+     <div class="sus-q" id="qt">Bu asistanın önerilerine ne kadar güvendim?</div>
+     <div class="scale">${[1,2,3,4,5].map(v => `<label><input type="radio" name="trust" value="${v}" aria-label="${v}">${v}</label>`).join("")}</div>
+     <div class="ends"><span>Hiç güvenmedim</span><span>Tamamen güvendim</span></div></div>`;
+  show(`<span class="step">Kısa anket ${st.block} / 2</span><h2>Bu asistanı nasıl buldunuz?</h2>
+   <div class="card">${trustItem}</div>
+   <div class="card"><p class="muted">Az önce kullandığınız <b>asistanlı e-posta ekranını</b> düşünerek her ifadeye ne kadar katıldığınızı seçin.</p>${items}
+   <p class="error" id="err" role="alert"></p></div>
+   <button class="btn-main" id="go">Devam</button>`, "");
+  document.getElementById("go").onclick = () => {
+    const a = SUS.map((_, i) => { const r = app.querySelector(`input[name=s${i}]:checked`); return r ? +r.value : null; });
+    const tr = app.querySelector("input[name=trust]:checked");
+    if (a.includes(null) || !tr) { const e = document.getElementById("err"); e.textContent = "Lütfen güven sorusunu ve 10 ifadenin hepsini cevaplayın."; e.scrollIntoView({block:"center"}); return; }
+    const score = 2.5 * a.reduce((t, x, i) => t + (i % 2 === 0 ? x - 1 : 5 - x), 0);
+    S.sus.push({ pid:S.pid, group:S.group, block:st.block, design:st.design, set:st.set, trust:+tr.value, answers:a.join(","), score });
+    advance();
+  };
+}
+
+function openQ(){
+  show(`<span class="step">Son soru</span><h2>Sizin deneyiminiz</h2>
+   <div class="card">
+    <label class="field" for="comment">Asistanın önerisine ne zaman uydunuz, ne zaman kendi kararınızı verdiniz? <span class="muted">(İsteğe bağlı)</span></label>
+    <textarea id="comment" maxlength="600" style="min-height:120px;font-size:16px;padding:10px;border:1.5px solid #8b88a3" placeholder="Birkaç cümle yeterli. Lütfen isim ya da okul adı yazmayın."></textarea>
+   </div>
+   <button class="btn-main" id="go">Testi bitir</button>`);
+  document.getElementById("go").onclick = () => { S.comment = document.getElementById("comment").value.trim(); advance(); };
+}
+
+function payload(){
+  return { pid:S.pid, group:S.group, age:S.age, years:S.years, started:S.started, finished:new Date().toISOString(),
+           mobile: window.matchMedia("(max-width: 700px)").matches ? 1 : 0, comment:S.comment || "", trials:S.trials, sus:S.sus };
+}
+
+async function finish(){
+  quitBtn.hidden = true;
+  const data = payload();
+  try { localStorage.setItem("result_" + S.pid, JSON.stringify(data)); } catch (e) {}
+  let sent = false;
+  if (SHEET_URL) {
+    show(`<div class="card done"><h2>Sonuçlar gönderiliyor…</h2></div>`);
+    try { await fetch(SHEET_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(data) }); sent = true; }
+    catch (e) { sent = false; }
+  }
+  barFill.style.width = "100%";
+  show(`<div class="card done"><div class="big-ic">${I.done}</div><h1>Teşekkürler!</h1>
+    <p style="margin:0">${sent ? "Cevaplarınız kaydedildi." : (SHEET_URL ? "Cevaplarınız gönderilemedi. Lütfen bu ekranın görüntüsünü araştırmacıya iletin." : "Deneme modu: sonuçlar aşağıda.")}</p></div>
+   <div class="card">
+    <h2>Bilmenizde yarar var</h2>
+    <p>Bu testte asistanın bazı önerileri, insanların asistana ne kadar güvendiğini ölçmek için <b>bilerek yanlış</b> verildi. Gerçek hayatta sahte e-postaları tanımak için şunlara bakabilirsiniz:</p>
+    <ul class="ilist">
+     <li><span class="ic">${I.mail}</span><div>Gönderen adresi kurumun gerçek adresi mi? (meb.gov.tr, okulunuzun meb.k12.tr adresi)</div></li>
+     <li><span class="ic">${I.link}</span><div>Bağlantı gerçek siteye mi gidiyor? (eba.gov.tr yerine benzer adlı başka bir site olabilir)</div></li>
+     <li><span class="ic">${I.user}</span><div>Sizden şifre, kart bilgisi, IBAN ya da T.C. kimlik numarası isteniyor mu?</div></li>
+     <li><span class="ic">${I.clock}</span><div>Acele ettiriyor ya da gizli tutmanızı istiyor mu?</div></li>
+    </ul>
+    <p class="muted" style="margin:12px 0 0">Şüphelendiğiniz bir e-postayı açmadan okul idaresine ya da bilişim sorumlusuna danışabilirsiniz.</p>
+   </div>
+   ${sent ? "" : `<textarea readonly aria-label="Sonuç verisi">${esc(JSON.stringify(data))}</textarea>`}`);
+}
+
+function confirmQuit(){
+  show(`<span class="step">Testten çıkış</span><h2>Testten çıkmak istiyor musunuz?</h2>
+   <div class="card"><p style="margin:0">Çıkarsanız şimdiye kadarki cevaplarınız <b>kaydedilmez</b> ve silinir.</p></div>
+   <button class="btn-main" id="yes">Evet, çık</button><div style="height:12px"></div>
+   <button class="btn-ghost" id="no">Hayır, teste dön</button>`);
+  document.getElementById("yes").onclick = () => {
+    S.trials = []; S.sus = []; S.plan = []; quitBtn.hidden = true;
+    show(`<div class="card done"><h2>Testten çıktınız</h2><p style="margin:0">Hiçbir veriniz kaydedilmedi. Katılımınızı düşündüğünüz için teşekkürler.</p></div>`);
+  };
+  document.getElementById("no").onclick = () => next();
+}
+
+welcome();
+</script>
+</body>
+</html>
